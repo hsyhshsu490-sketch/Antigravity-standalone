@@ -1,13 +1,15 @@
-# Builds the AntiGem website (its own repository, santoshkurmi/antigem_website) and publishes it to this repository's
-# GitHub Pages: https://santoshkurmi.github.io/antigem/
-#
-# The website's source is not in this repository: this workflow checks it out, builds it and deploys the result.
-# Runs when you press "Run workflow" (Actions → Website → Run workflow), after pushing changes to the website.
-#
-# One-time setup in this repository: Settings → Pages → Build and deployment → Source: GitHub Actions.
+# Builds the custom Antigravity website from website/ and deploys it to GitHub Pages.
 name: Website
 
 on:
+  push:
+    branches:
+      - standalone
+    paths:
+      - 'website/**'
+      - 'version.json'
+      - 'docs/readme/**'
+      - '.github/workflows/website.yml'
   workflow_dispatch:
 
 permissions:
@@ -15,7 +17,6 @@ permissions:
   pages: write
   id-token: write
 
-# One deploy at a time; a newer run replaces a waiting one, but a running deploy is not cut off.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -24,44 +25,50 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the website
+      - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          repository: santoshkurmi/antigem_website
-          ref: main
-          path: website
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 11
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: website/pnpm-lock.yaml
-
-      - name: Install
-        working-directory: website
-        run: pnpm install --frozen-lockfile
-
-      # The site's base path (/antigem/) and address (website/.env) already match this repository's Pages.
-      - name: Build
-        working-directory: website
-        env:
-          SITE_BASE: /antigem/
-          VITE_SITE_URL: https://santoshkurmi.github.io/antigem
-        run: pnpm build
 
       - name: Configure Pages
+        id: pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Build static site
+        env:
+          REPO_FULL: ${{ github.repository }}
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
+          DEFAULT_BRANCH: ${{ github.ref_name }}
+        run: |
+          rm -rf _site
+          mkdir -p _site/assets
+          cp -r website/. _site/
+          cp version.json _site/version.json
+          cp docs/readme/icon.svg _site/assets/icon.svg
+          cp docs/readme/hero.webp _site/assets/hero.webp
+          cp -r docs/readme/screens _site/assets/screens
+          touch _site/.nojekyll
+
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          repo_full = os.environ["REPO_FULL"]
+          base_url = os.environ["PAGES_BASE_URL"].rstrip("/") + "/"
+          branch = os.environ["DEFAULT_BRANCH"]
+
+          html_path = Path("_site/index.html")
+          text = html_path.read_text(encoding="utf-8")
+          text = text.replace("https://hsyhshsu490-sketch.github.io/Antigravity-standalone/", base_url)
+          text = text.replace("hsyhshsu490-sketch/Antigravity-standalone", repo_full)
+          text = text.replace("/blob/standalone/", f"/blob/{branch}/")
+          html_path.write_text(text, encoding="utf-8")
+          PY
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: website/dist
+          path: _site
 
   deploy:
     needs: build

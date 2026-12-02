@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en" data-theme="midnight">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Antigravity · AI Coding Workspace, Linux Terminal &amp; Mobile IDE</title>
+    <meta
+      name="description"
+      content="Antigravity is an agentic AI coding workspace and IDE for Android featuring Antigravity, Claude Code, OpenCode, and Codex, a real Linux terminal, code editor, browser automation, and Jarvis voice control."
+    />
+    <meta name="theme-color" content="#07090f" />
+    <link rel="canonical" href="https://hsyhshsu490-sketch.github.io/Antigravity-standalone/" />
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+    <link rel="apple-touch-icon" href="./assets/icon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Antigravity" />
+    <meta property="og:url" content="https://hsyhshsu490-sketch.github.io/Antigravity-standalone/" />
+    <meta property="og:title" content="Antigravity · AI Coding Workspace &amp; Mobile IDE for Android" />
+    <meta
+      property="og:description"
+      content="Run Antigravity, Claude Code, OpenCode, and Codex inside a native Linux workspace on Android with a code editor, browser preview, MCP tools, and voice control."
+    />
+    <meta property="og:image" content="https://hsyhshsu490-sketch.github.io/Antigravity-standalone/assets/hero.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script>
+      (function () {
+        var valid = { midnight: 1, daylight: 1, amoled: 1 };
+        try {
+          var saved = localStorage.getItem('antigravity-web-theme');
+          if (saved && valid[saved]) {
+            document.documentElement.setAttribute('data-theme', saved);
+            return;
+          }
+        } catch (e) {}
+        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        document.documentElement.setAttribute('data-theme', prefersLight ? 'daylight' : 'midnight');
+      })();
+    </script>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="Antigravity Home">
+          <img src="./assets/icon.svg" alt="Antigravity icon" width="32" height="32" />
+          <span class="brand-name">Antigravity</span>
+          <span class="brand-tag" id="header-version">Android IDE</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Primary navigation">
+          <a href="#agents">Agents</a>
+          <a href="#features">Features</a>
+          <a href="#showcase">Showcase</a>
+          <a href="#changelog">What's New</a>
+          <a href="#docs">Docs</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            class="icon-btn"
+            id="theme-toggle"
+            type="button"
+            aria-label="Switch color theme"
+            title="Switch theme (Midnight / Daylight / AMOLED)"
+          >
+            <span id="theme-label">Midnight</span>
+          </button>
+          <a
+            class="btn btn-sm btn-primary"
+            href="https://github.com/hsyhshsu490-sketch/Antigravity-standalone"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          <button
+            class="icon-btn mobile-menu-btn"
+            id="mobile-menu-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            aria-label="Toggle navigation menu"
+          >
+            ☰
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobile-nav" hidden aria-label="Mobile navigation">
+        <a href="#agents">Agents</a>
+        <a href="#features">Features</a>
+        <a href="#showcase">Showcase</a>
+        <a href="#changelog">What's New</a>
+        <a href="#docs">Docs</a>
+        <a
+          href="https://github.com/hsyhshsu490-sketch/Antigravity-standalone"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub Repository ↗
+        </a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="pill-row">
+              <span class="status-pill">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span id="hero-version-text">Latest Build · Android 7.0+</span>
+              </span>
+              <span class="meta-pill">GPLv3 · Open Source</span>
+            </div>
+
+            <h1>
+              <span class="gradient-text">Antigravity</span>
+              <span class="hero-subtitle">A full AI coding workspace in your pocket.</span>
+            </h1>
+
+            <p class="hero-desc">
+              Run <strong>Antigravity (<code>agy</code>)</strong>, <strong>Claude Code</strong>, <strong>OpenCode</strong>, and
+              <strong>Codex</strong> natively on Android—paired with a real Termux Linux terminal, multi-tab code
+              editor, agent-controlled browser, MCP presets, and Jarvis hands-free voice mode.
+            </p>
+
+            <div class="cta-row">
+              <a
+                class="btn btn-primary"
+                href="https://github.com/hsyhshsu490-sketch/Antigravity-standalone"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Explore Repository
+              </a>
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/hsyhshsu490-sketch/Antigravity-standalone/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Releases &amp; APKs
+              </a>
+              <a class="btn btn-ghost" href="#showcase">View Screenshots ↓</a>
+            </div>
+
+            <div class="stats-bar">
+              <div class="stat-item">
+                <strong>4 Agents</strong>
+                <span>agy · claude · opencode · codex</span>
+              </div>
+              <div class="stat-item">
+                <strong>200+ Providers</strong>
+                <span>OpenRouter, Ollama &amp; custom APIs</span>
+              </div>
+              <div class="stat-item">
+                <strong>10+ MCPs</strong>
+                <span>Browser, Terminal, Android &amp; more</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="hero-frame">
+              <img
+                src="./assets/hero.webp"
+                alt="Antigravity mobile workspace showing code editor, live browser preview, AI chat, Linux terminal, and model picker"
+                loading="eager"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="agents">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">Multi-Agent Core</span>
+            <h2>Four coding agents, one unified workspace</h2>
+            <p>
+              Antigravity communicates over structured streaming protocols—delivering live thinking, tool cards,
+              inline diffs, approval dialogs, and subagent trees right inside a native Jetpack Compose UI.
+            </p>
+          </div>
+
+          <div class="cards-grid four-col">
+            <article class="card agent-card">
+              <div class="card-badge cyan">Google CLI</div>
+              <h3>Antigravity (<code>agy</code>)</h3>
+              <p>
+                Official <code>agy</code> CLI running in the built-in Linux environment with live quota tracking,
+                gRPC &amp; WebSocket support, MCP servers, skills, and remote Cloud Agents.
+              </p>
+            </article>
+
+            <article class="card agent-card">
+              <div class="card-badge purple">Anthropic &amp; BYOM</div>
+              <h3>Claude Code</h3>
+              <p>
+                Official <code>claude</code> CLI over <code>stream-json</code> with prompt-cache timers, context
+                meters, and one-tap presets for OpenRouter, DeepSeek, Kimi, and Z.ai.
+              </p>
+            </article>
+
+            <article class="card agent-card">
+              <div class="card-badge green">200+ Providers</div>
+              <h3>OpenCode</h3>
+              <p>
+                Open-source coding agent supporting GitHub Copilot, OpenRouter, Ollama, LM Studio, vLLM, LiteLLM,
+                and free built-in models with custom OpenAI/Anthropic endpoints.
+              </p>
+            </article>
+
+            <article class="card agent-card">
+              <div class="card-badge amber">OpenAI Protocol</div>
+              <h3>Codex</h3>
+              <p>
+                Official <code>codex</code> CLI via the <code>app-server</code> protocol—featuring ChatGPT sign-in,
+                plan mode, queued follow-up prompts, <code>/review</code>, and MCP integration.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="features">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">Built for Real Engineering</span>
+            <h2>Everything required to code, debug, and ship on Android</h2>
+            <p>
+              Powered by a Kotlin + Jetpack Compose frontend, a Go IDE bridge (<code>agy_ide_bridge</code>), and a
+              full Termux-compatible Linux environment with zero proot overhead.
+            </p>
+          </div>
+
+          <div class="cards-grid three-col">
+            <article class="card">
+              <h3>Native Linux Terminal &amp; X11</h3>
+              <p>
+                Full bash, Python, Node.js, Go, Git, and <code>ripgrep</code> environment with multi-session support,
+                background daemon mode, Wireless ADB Connect, and optional X11 desktop (XFCE / LXQt).
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Code Editor &amp; Built-in Git</h3>
+              <p>
+                Multi-tab syntax highlighting across Kotlin, Go, TypeScript, Python, Rust, and C/C++, persistent pinch
+                zoom, find &amp; replace, diff viewer, and integrated Git + GitHub CLI workflows.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Agent-Controlled Browser</h3>
+              <p>
+                Preview local dev servers, inspect pages with Eruda DevTools, read pages as clean Markdown, and drive
+                automated tabs via Playwright / Puppeteer through a token-protected DevTools endpoint.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Jarvis Hands-Free Voice</h3>
+              <p>
+                Control chats, run autonomous background tasks, approve tool calls by voice, customize avatars per state,
+                and trigger hands-free with wake phrases or a floating orb.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>On-Device Offline AI</h3>
+              <p>
+                Run local models directly on your phone's GPU inside Termux mode with offline chat and vision support—no
+                cloud connection required.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Network Interceptor &amp; REA</h3>
+              <p>
+                Inspect, edit, and replay HTTP/HTTPS traffic via VPN or Root mode, or install the Ubuntu REA reverse
+                engineering toolkit to inspect APKs, Flutter, and React Native binaries.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>One-Tap MCP Presets</h3>
+              <p>
+                Pre-configured Browser, Terminal, Android UI Automation, Notes, Theme, Stitch UI, Custom Plugin, and
+                Plugin Developer MCP servers usable across every agent.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Chrome-Style Plugin SDK</h3>
+              <p>
+                Extend Antigravity with custom JavaScript plugins and Markdown skills using an in-app extension host
+                supporting <code>tabs</code>, <code>scripting</code>, <code>storage</code>, and <code>debugger</code> APIs.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Root Ubuntu Chroot &amp; PC Link</h3>
+              <p>
+                Optional native Ubuntu chroot on rooted devices for full <code>glibc</code> / <code>apt</code> workflows,
+                plus secure SPAKE2 + SSH pairing with VS Code to continue desktop chats on your phone.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="showcase">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">Interface Tour</span>
+            <h2>Real screenshots from the Android app</h2>
+            <p>Filter by category or tap any screenshot to inspect it full screen.</p>
+          </div>
+
+          <div class="filter-bar" role="tablist" aria-label="Screenshot categories">
+            <button class="filter-btn active" type="button" data-filter="all">All (12)</button>
+            <button class="filter-btn" type="button" data-filter="agents">AI Agents</button>
+            <button class="filter-btn" type="button" data-filter="ide">IDE &amp; Terminal</button>
+            <button class="filter-btn" type="button" data-filter="custom">Themes &amp; Tools</button>
+          </div>
+
+          <div class="gallery-grid" id="gallery-grid">
+            <figure class="shot-card" data-category="agents" tabindex="0">
+              <img src="./assets/screens/agent_picker.webp" alt="Agent picker showing Antigravity, Claude Code, OpenCode, and Codex" loading="lazy" />
+              <figcaption>
+                <strong>Four Agents, One App</strong>
+                <span>Switch seamlessly between agy, Claude, OpenCode, and Codex</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot-card" data-category="agents" tabindex="0">
+              <img src="./assets/screens/chat_agent_working.webp" alt="Live AI chat showing thinking steps, to-do list, and file edits" loading="lazy" />
+              <figcaption>
+                <strong>Thinking &amp; Live Edits</strong>
+                <span>Streaming responses, to-do plans, and inline diffs</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot-card" data-category="agents" tabindex="0">
+              <img src="./assets/screens/chat_agent_summary.webp" alt="Agent summary view with tool cards and token usage" loading="lazy" />
+              <figcaption>
+                <strong>Tool Cards &amp; Token Stats</strong>
+                <span>Inspect command results, file diffs, and cost breakdown</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot-card" data-category="agents" tabindex="0">
+              <img src="./assets/screens/model_picker_usage.webp" alt="Model picker displaying live 5-hour and weekly quota usage" loading="lazy" />
+              <figcaption>
+                <strong>Models &amp; Plan Usage</strong>
+                <span>Switch models mid-chat and track live limits</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot-card" data-category="ide" tabindex="0">
+              <img src="./assets/screens/code_editor.webp" alt="Mobile code editor with open tabs and syntax highlighting" loading="lazy" />
+              <figcaption>
+                <strong>Multi-Tab Code Editor</strong>
+                <span>Syntax highlighting, line numbers, and project explorer</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot-card" data-category="ide" tabindex="0">
+              <img src="./assets/screens/terminal_fastfetch.webp" alt="Linux terminal running fastfetch and local web server" loading="lazy" />
+              <figcaption>
+                <strong>Real Linux Terminal</strong>
+                <span>Native Termux shell running toolchains and dev servers</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot-card" data-category="ide" tabindex="0">
+              <img src="./assets/screens/browser_live_preview.webp" alt="Built-in browser previewing a locally hosted web project" loading="lazy" />
+              <figcaption>
+                <strong>In-App Browser Preview</strong>
+                <span>Test localhost apps with integrated DevTools</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot-card" data-category="ide" tabindex="0">
+              <img src="./assets/screens/solar_system.webp" alt="Animated solar system web app built from a single prompt" loading="lazy" />
+              <figcaption>
+                <strong>Built From One Prompt</strong>
+                <span>Run and preview generated web apps directly on device</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot-card" data-category="custom" tabindex="0">
+              <img src="./assets/screens/themes_light.webp" alt="Light and dark wallpaper theme gallery" loading="lazy" />
+              <figcaption>
+                <strong>Themes &amp; Wallpapers</strong>
+                <span>18 drawn world themes plus custom chat wallpapers</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot-card" data-category="custom" tabindex="0">
+              <img src="./assets/screens/settings.webp" alt="Antigravity application settings screen" loading="lazy" />
+              <figcaption>
+                <strong>Modular Settings</strong>
+                <span>Configure agents, backups, languages, and appearance</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot-card" data-category="custom" tabindex="0">
+              <img src="./assets/screens/mcp_presets.webp" alt="One-tap MCP server presets screen" loading="lazy" />
+              <figcaption>
+                <strong>One-Tap MCP Servers</strong>
+                <span>Browser, Terminal, Android, Notes, REA &amp; custom MCPs</span>
+              </figcaption>
+            </figure>
+
+            <figure class="shot-card" data-category="custom" tabindex="0">
+              <img src="./assets/screens/jarvis_settings.webp" alt="Jarvis voice assistant settings panel" loading="lazy" />
+              <figcaption>
+                <strong>Jarvis Voice Assistant</strong>
+                <span>Wake phrases, voice approvals, and custom avatars</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="changelog">
+        <div class="container">
+          <div class="changelog-header">
+            <div>
+              <span class="eyebrow">Release Feed</span>
+              <h2>What's new in Antigravity</h2>
+              <p>Loaded directly from <code>version.json</code> in this repository.</p>
+            </div>
+            <div class="channel-switch" role="tablist" aria-label="Release channel">
+              <button class="filter-btn active" id="tab-stable" type="button" data-channel="stable">
+                Stable
+              </button>
+              <button class="filter-btn" id="tab-beta" type="button" data-channel="beta">
+                Beta
+              </button>
+            </div>
+          </div>
+
+          <div class="changelog-card">
+            <div class="changelog-meta">
+              <span class="version-badge" id="changelog-version">v2.0.6</span>
+              <span class="code-badge" id="changelog-code">Version code: 154</span>
+            </div>
+            <ul class="changelog-list" id="changelog-list">
+              <li>Loading changelog from version.json…</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="docs">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">Documentation &amp; Architecture</span>
+            <h2>Dive into the codebase and guides</h2>
+            <p>All documentation, Go bridge source, Proto definitions, and plugin SDK docs live inside the repository.</p>
+          </div>
+
+          <div class="cards-grid three-col">
+            <a
+              class="card link-card"
+              href="https://github.com/hsyhshsu490-sketch/Antigravity-standalone/blob/standalone/user_docs/README.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <h3>User Guide (<code>user_docs/</code>) ↗</h3>
+              <p>Complete walkthroughs for onboarding, agents, terminal, MCP servers, remote mode, and troubleshooting.</p>
+            </a>
+
+            <a
+              class="card link-card"
+              href="https://github.com/hsyhshsu490-sketch/Antigravity-standalone/blob/standalone/extension_docs/README.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <h3>Plugin SDK (<code>extension_docs/</code>) ↗</h3>
+              <p>Build custom MCP tools and agent skills using JavaScript workers and Chrome extension compatible APIs.</p>
+            </a>
+
+            <a
+              class="card link-card"
+              href="https://github.com/hsyhshsu490-sketch/Antigravity-standalone/blob/standalone/docs/jarvis.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <h3>Jarvis &amp; Chroot Docs (<code>docs/</code>) ↗</h3>
+              <p>Detailed configuration guides for Jarvis hands-free voice assistant, Ubuntu chroot, and remote servers.</p>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img src="./assets/icon.svg" alt="Antigravity icon" width="24" height="24" />
+          <span><strong>Antigravity</strong> · Android AI Coding Workspace</span>
+        </div>
+        <div class="footer-links">
+          <a
+            href="https://github.com/hsyhshsu490-sketch/Antigravity-standalone"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          <a
+            href="https://github.com/hsyhshsu490-sketch/Antigravity-standalone/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Releases
+          </a>
+          <a
+            href="https://github.com/hsyhshsu490-sketch/Antigravity-standalone/blob/standalone/LICENSE"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GPLv3 License
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Screenshot preview">
+      <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close preview">✕</button>
+      <button class="lightbox-nav prev" id="lightbox-prev" type="button" aria-label="Previous screenshot">‹</button>
+      <div class="lightbox-content">
+        <img id="lightbox-img" src="" alt="" />
+        <p id="lightbox-caption"></p>
+      </div>
+      <button class="lightbox-nav next" id="lightbox-next" type="button" aria-label="Next screenshot">›</button>
+    </div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
