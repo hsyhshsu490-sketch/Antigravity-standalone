@@ -210,7 +210,7 @@ rebind() { ns_new ${'$'}1 || return 0; ns_unbind ${'$'}1; nsenter --mount=/proc/
         val pem = certPem(c) ?: return null
         return KeyChain.createInstallIntent()
             .putExtra(KeyChain.EXTRA_CERTIFICATE, x509(pem).encoded)
-            .putExtra(KeyChain.EXTRA_NAME, "AntiGem Network Interceptor")
+            .putExtra(KeyChain.EXTRA_NAME, "Antigravity Network Interceptor")
     }
 
     /** Opens the first of [actions] the phone has (Settings pages differ between phones). */

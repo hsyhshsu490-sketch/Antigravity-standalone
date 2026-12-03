@@ -749,7 +749,7 @@ object ReaManager {
             "(capture_web_screenshot works for background tabs too): list_browser_targets finds the tab's target id, then " +
             "inspect_web_page (DOM, accessibility, scripts, resources, network, console, storage), analyze_web_bundle " +
             "(routes, API endpoints, libraries), observe_web_session while the page is used. Open pages, click and type with " +
-            "AntiGem's browser MCP tools (REA only observes), and use them for anything these tools could not do. If REA " +
+            "Antigravity's browser MCP tools (REA only observes), and use them for anything these tools could not do. If REA " +
             "cannot connect, call browser_rea_connect again: the endpoint changes each time the connection is switched on."
 
     private fun webGroup(catalog: List<Tool>): Group {
@@ -1022,7 +1022,7 @@ object ReaManager {
     private fun acquireWakeLock() {
         runCatching {
             val pm = appContext.getSystemService(Context.POWER_SERVICE) as PowerManager
-            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "AntiGem:rea-setup").apply {
+            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Antigravity:rea-setup").apply {
                 setReferenceCounted(false)
                 acquire(3 * 60 * 60 * 1000L)
             }
@@ -1056,7 +1056,7 @@ object ReaManager {
     }
 
     private suspend fun httpGet(url: String): String = withContext(Dispatchers.IO) {
-        val request = Request.Builder().url(url).header("User-Agent", "AntiGem/${BuildConfig.VERSION_NAME}").build()
+        val request = Request.Builder().url(url).header("User-Agent", "Antigravity/${BuildConfig.VERSION_NAME}").build()
         http.newCall(request).execute().use { response ->
             if (response.code == 404) throw IllegalStateException(L.rea.manager.notFoundUrlIsTheRepository(url))
             if (!response.isSuccessful) throw IllegalStateException(L.rea.manager.downloadFailedHttpCodeUrl(response.code, url))

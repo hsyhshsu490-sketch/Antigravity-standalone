@@ -417,7 +417,7 @@ object TermuxRelocation {
             |    if [ ! -d "${'$'}work/pkg/data/data/${'$'}OLD" ] && ! grep -rqF "${'$'}OLD" "${'$'}work/pkg" 2>/dev/null; then
             |        rm -rf "${'$'}work"; return 0
             |    fi
-            |    echo "AntiGem: adapting ${'$'}{1##*/} for ${'$'}NEW"
+            |    echo "Antigravity: adapting ${'$'}{1##*/} for ${'$'}NEW"
             |    if [ -d "${'$'}work/pkg/data/data/${'$'}OLD" ]; then
             |        mv "${'$'}work/pkg/data/data/${'$'}OLD" "${'$'}work/pkg/data/data/${'$'}NEW" || { rm -rf "${'$'}work"; return 1; }
             |    fi
@@ -461,7 +461,7 @@ object TermuxRelocation {
             |    if [ "${'$'}APT_MODE" = 1 ]; then
             |        case "${'$'}deb" in */cache/apt/archives/*) ;; *) continue ;; esac
             |    fi
-            |    relocate_deb "${'$'}deb" || { echo "AntiGem: could not adapt ${'$'}deb" >&2; fail=1; }
+            |    relocate_deb "${'$'}deb" || { echo "Antigravity: could not adapt ${'$'}deb" >&2; fail=1; }
             |done
             |exit ${'$'}fail
             |""".trimMargin()

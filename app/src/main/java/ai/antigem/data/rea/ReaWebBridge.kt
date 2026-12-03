@@ -247,7 +247,7 @@ object ReaWebBridge {
             val kind = when {
                 given == null -> {
                     respond(out, 401, JSONObject().put("error", "This endpoint needs a token. Playwright, Puppeteer: copy the endpoint URL from " +
-                        "AntiGem's browser ⋮ menu → Automation endpoint. REA: agents get its endpoint from the browser tool browser_rea_connect."))
+                        "Antigravity's browser ⋮ menu → Automation endpoint. REA: agents get its endpoint from the browser tool browser_rea_connect."))
                     return
                 }
                 CdpEndpoint.tokenMatches(given) -> CdpEndpoint.HOLDER
@@ -341,7 +341,7 @@ object ReaWebBridge {
         val upgrade = request.headers["upgrade"]?.equals("websocket", ignoreCase = true) == true
         val prefix = "/$token"
         if (!ensureDevTools()) {
-            respond(out, 503, JSONObject().put("error", "AntiGem's browser DevTools did not start. Open the browser once and try again."))
+            respond(out, 503, JSONObject().put("error", "Antigravity's browser DevTools did not start. Open the browser once and try again."))
             return@tokenUse
         }
         when {

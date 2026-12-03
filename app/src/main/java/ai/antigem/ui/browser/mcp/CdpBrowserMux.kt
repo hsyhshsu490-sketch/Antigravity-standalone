@@ -341,7 +341,7 @@ internal class CdpBrowserMux(
         private const val MAX_MESSAGE = 256L shl 20
         private const val SCREENSHOT_WAIT_MS = 5_000L
         private const val WATCH_MS = 500L
-        private const val NO_CONTEXTS = "AntiGem's browser has one profile, so separate browser contexts (incognito) are not " +
+        private const val NO_CONTEXTS = "Antigravity's browser has one profile, so separate browser contexts (incognito) are not " +
             "available. Use the default context: browser.contexts()[0] in Playwright, the browser itself in Puppeteer."
         /** Browser-level commands the WebView's own browser socket answers. */
         private val FORWARD = setOf(

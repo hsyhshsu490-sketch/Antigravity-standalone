@@ -127,14 +127,14 @@ class CrashActivity : ComponentActivity() {
     }
 
     private fun copy(text: String): Boolean =
-        ai.antigem.data.clipboard.SafeClipboard.copy(this, "AntiGem crash report", text)
+        ai.antigem.data.clipboard.SafeClipboard.copy(this, "Antigravity crash report", text)
 
     private fun share(text: String) {
         runCatching {
             startActivity(
                 Intent.createChooser(
                     Intent(Intent.ACTION_SEND).setType("text/plain")
-                        .putExtra(Intent.EXTRA_SUBJECT, "AntiGem crash report")
+                        .putExtra(Intent.EXTRA_SUBJECT, "Antigravity crash report")
                         .putExtra(Intent.EXTRA_TEXT, text),
                     L.crash.activity.shareCrashReport
                 )
@@ -152,7 +152,7 @@ class CrashActivity : ComponentActivity() {
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 
     private companion object {
-        const val ISSUES_URL = "https://github.com/Santoshkurmi/antigem/issues/new"
+        const val ISSUES_URL = "https://github.com/hsyhshsu490-sketch/Antigravity-standalone/issues/new"
         const val MAX_URL_CHARS = 7500
     }
 }

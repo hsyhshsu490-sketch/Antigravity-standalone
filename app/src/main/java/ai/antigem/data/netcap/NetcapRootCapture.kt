@@ -84,7 +84,7 @@ object NetcapRootCapture {
         val byUid = LinkedHashMap<Int, MutableList<String>>()
         for (pkg in apps) {
             val uid = runCatching { pm.getApplicationInfo(pkg, 0).uid }.getOrElse { throw IOException("not installed: $pkg") }
-            if (uid == self) throw IOException("AntiGem can't capture its own traffic")
+            if (uid == self) throw IOException("Antigravity can't capture its own traffic")
             if (uid % 100_000 < android.os.Process.FIRST_APPLICATION_UID) {
                 throw IOException("$pkg runs as one of Android's system users (uid $uid): root mode doesn't redirect " +
                     "system traffic. Use VPN mode for it (Settings → Network Interceptor → Capture method).")

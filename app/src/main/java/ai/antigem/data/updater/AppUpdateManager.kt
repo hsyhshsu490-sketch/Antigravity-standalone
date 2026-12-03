@@ -114,7 +114,7 @@ class AppUpdateManager(private val context: Context) {
         try {
             val request = Request.Builder()
                 .url(versionJsonUrl)
-                .header("User-Agent", "antiGem-Updater/${BuildConfig.VERSION_NAME}")
+                .header("User-Agent", "Antigravity-Updater/${BuildConfig.VERSION_NAME}")
                 .header("Cache-Control", "no-cache")
                 .build()
 
@@ -196,7 +196,7 @@ class AppUpdateManager(private val context: Context) {
     }
 
     private fun apkUrl(versionName: String, suffix: String) =
-        "https://github.com/hsyhshsu490-sketch/Antigravity-standalone/releases/download/v$versionName/AntiGem-v$versionName$suffix.apk"
+        "https://github.com/hsyhshsu490-sketch/Antigravity-standalone/releases/download/v$versionName/Antigravity-v$versionName$suffix.apk"
 
     /** Whether the release file is on GitHub (a release is published before CI has uploaded its APKs). */
     private fun isPublished(url: String): Boolean = try {
@@ -220,7 +220,7 @@ class AppUpdateManager(private val context: Context) {
             val latest = runCatching {
                 val request = Request.Builder()
                     .url(versionJsonUrl)
-                    .header("User-Agent", "antiGem-Updater/${BuildConfig.VERSION_NAME}")
+                    .header("User-Agent", "Antigravity-Updater/${BuildConfig.VERSION_NAME}")
                     .header("Cache-Control", "no-cache")
                     .build()
                 httpClient.newCall(request).execute().use { r ->
@@ -251,7 +251,7 @@ class AppUpdateManager(private val context: Context) {
         try {
             val request = Request.Builder()
                 .url(downloadUrl)
-                .header("User-Agent", "antiGem-Updater/${BuildConfig.VERSION_NAME}")
+                .header("User-Agent", "Antigravity-Updater/${BuildConfig.VERSION_NAME}")
                 .build()
 
             val response = httpClient.newCall(request).execute()
@@ -273,7 +273,7 @@ class AppUpdateManager(private val context: Context) {
                     return@withContext Result.failure(Exception(it))
                 }
             }
-            val apkFile = File(targetDir, "antiGem_update_${System.currentTimeMillis()}.apk")
+            val apkFile = File(targetDir, "antigravity_update_${System.currentTimeMillis()}.apk")
             targetFile = apkFile
 
             body.byteStream().use { input ->
