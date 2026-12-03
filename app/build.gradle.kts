@@ -197,20 +197,21 @@ android {
         }
     }
 
-    // Local ports differ per app so they can all run side by side: the old com.termux build uses 1234/1235/8765,
-    // release (ai.antigem) 1236/1237/8767, debug (ai.antidev, see androidComponents below) 1238/1239/8768
+    // Local ports differ per app so they can all run side by side: com.termux uses 1234/1235/8765,
+    // ai.antigem uses 1236/1237/8767, ai.antidev uses 1238/1239/8768,
+    // Antigravity release (ai.antigrv) uses 1246/1247/8890, debug (ai.agrvdev) uses 1248/1249/8892
     buildTypes {
         debug {
-            buildConfigField("int", "BRIDGE_PORT", "1238")
-            buildConfigField("int", "HUB_PORT", "1239")
-            buildConfigField("int", "BROWSER_MCP_PORT", "8768")
+            buildConfigField("int", "BRIDGE_PORT", "1248")
+            buildConfigField("int", "HUB_PORT", "1249")
+            buildConfigField("int", "BROWSER_MCP_PORT", "8892")
             // the Linux bridge for the Ubuntu chroot is packed (see hasChroot)
             buildConfigField("boolean", "HAS_CHROOT", "${hasChroot("debug")}")
         }
         release {
-            buildConfigField("int", "BRIDGE_PORT", "1236")
-            buildConfigField("int", "HUB_PORT", "1237")
-            buildConfigField("int", "BROWSER_MCP_PORT", "8767")
+            buildConfigField("int", "BRIDGE_PORT", "1246")
+            buildConfigField("int", "HUB_PORT", "1247")
+            buildConfigField("int", "BROWSER_MCP_PORT", "8890")
             buildConfigField("boolean", "HAS_CHROOT", "${hasChroot("release")}")
             isMinifyEnabled = true
             isShrinkResources = true

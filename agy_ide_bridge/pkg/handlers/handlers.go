@@ -2001,9 +2001,24 @@ func (h *Handler) McpConfigHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func injectTermuxEnvIfNeeded(rawContent string) string {
-	libTermuxExec := "/data/data/com.termux/files/usr/lib/libtermux-exec.so"
-	if _, err := os.Stat(libTermuxExec); err != nil {
-		return rawContent
+	prefix := os.Getenv("PREFIX")
+	libTermuxExec := ""
+	if prefix != "" {
+		candidate := filepath.Join(prefix, "lib", "libtermux-exec.so")
+		if _, err := os.Stat(candidate); err == nil {
+			libTermuxExec = candidate
+		}
+	}
+	if libTermuxExec == "" {
+		fallback := "/data/data/com.termux/files/usr/lib/libtermux-exec.so"
+		if _, err := os.Stat(fallback); err != nil {
+			return rawContent
+		}
+		libTermuxExec = fallback
+	}
+	termuxBin := "/data/data/com.termux/files/usr/bin"
+	if prefix != "" {
+		termuxBin = filepath.Join(prefix, "bin")
 	}
 	var root map[string]interface{}
 	if err := json.Unmarshal([]byte(rawContent), &root); err != nil {
@@ -2029,9 +2044,9 @@ func injectTermuxEnvIfNeeded(rawContent string) string {
 			if _, hasPath := envMap["PATH"]; !hasPath {
 				home, _ := os.UserHomeDir()
 				if home != "" {
-					envMap["PATH"] = filepath.Join(home, ".local", "bin") + ":/data/data/com.termux/files/usr/bin:/system/bin"
+					envMap["PATH"] = filepath.Join(home, ".local", "bin") + ":" + termuxBin + ":/system/bin"
 				} else {
-					envMap["PATH"] = "/data/data/com.termux/files/home/.local/bin:/data/data/com.termux/files/usr/bin:/system/bin"
+					envMap["PATH"] = "/data/data/com.termux/files/home/.local/bin:" + termuxBin + ":/system/bin"
 				}
 			}
 			sMap["env"] = envMap

@@ -233,9 +233,30 @@ class AuthPreferences(private val context: Context) {
         /** The defaults every install used before ports became per app; a saved copy of them follows the new default. */
         private const val LEGACY_HUB_URL = "http://127.0.0.1:1235"
         private const val LEGACY_BRIDGE_HTTP_URL = "http://127.0.0.1:1234"
+        private const val PRIOR_RELEASE_HUB_URL = "http://127.0.0.1:1237"
+        private const val PRIOR_RELEASE_BRIDGE_URL = "http://127.0.0.1:1236"
+        private const val PRIOR_CHROOT_HUB_URL = "http://127.0.0.1:1337"
+        private const val PRIOR_CHROOT_BRIDGE_URL = "http://127.0.0.1:1336"
 
-        fun migrateHubUrl(url: String): String = if (url.trimEnd('/') == LEGACY_HUB_URL) DEFAULT_HUB_URL else url
-        fun migrateBridgeUrl(url: String): String = if (url.trimEnd('/') == LEGACY_BRIDGE_HTTP_URL) DEFAULT_BRIDGE_HTTP_URL else url
+        fun migrateHubUrl(url: String): String {
+            val clean = url.trimEnd('/')
+            return when {
+                clean == LEGACY_HUB_URL -> DEFAULT_HUB_URL
+                !currentRemoteMode && clean == PRIOR_RELEASE_HUB_URL -> DEFAULT_HUB_URL
+                !currentRemoteMode && clean == PRIOR_CHROOT_HUB_URL -> DEFAULT_CHROOT_HUB_URL
+                else -> url
+            }
+        }
+
+        fun migrateBridgeUrl(url: String): String {
+            val clean = url.trimEnd('/')
+            return when {
+                clean == LEGACY_BRIDGE_HTTP_URL -> DEFAULT_BRIDGE_HTTP_URL
+                !currentRemoteMode && clean == PRIOR_RELEASE_BRIDGE_URL -> DEFAULT_BRIDGE_HTTP_URL
+                !currentRemoteMode && clean == PRIOR_CHROOT_BRIDGE_URL -> DEFAULT_CHROOT_BRIDGE_HTTP_URL
+                else -> url
+            }
+        }
 
         @Volatile
         private var storedHubUrl: String = DEFAULT_HUB_URL
@@ -430,17 +451,25 @@ class AuthPreferences(private val context: Context) {
     init {
         settingsContext = context.applicationContext
         if (syncPrefs.getBoolean(SETTINGS_RESET_NOTICE, false)) settingsResetNotice.value = true
+        currentRemoteMode = syncPrefs.getBoolean("remote_mode", false)
+        currentRemoteTunnel = syncPrefs.getBoolean("remote_tunnel", false)
         val savedHub = syncPrefs.getString("agy_hub_url", null)
         val savedBridgeHttp = syncPrefs.getString("agy_bridge_http_url", null)
-        if (!savedHub.isNullOrBlank()) currentHubUrl = migrateHubUrl(savedHub)
-        if (!savedBridgeHttp.isNullOrBlank()) currentBridgeHttpUrl = migrateBridgeUrl(savedBridgeHttp)
+        if (!savedHub.isNullOrBlank()) {
+            val migrated = migrateHubUrl(savedHub)
+            currentHubUrl = migrated
+            if (migrated != savedHub) syncPrefs.edit().putString("agy_hub_url", migrated).apply()
+        }
+        if (!savedBridgeHttp.isNullOrBlank()) {
+            val migrated = migrateBridgeUrl(savedBridgeHttp)
+            currentBridgeHttpUrl = migrated
+            if (migrated != savedBridgeHttp) syncPrefs.edit().putString("agy_bridge_http_url", migrated).apply()
+        }
         val inspectorOn = syncPrefs.getBoolean("is_network_inspector_enabled", false)
         val inspectorFloating = syncPrefs.getBoolean("is_floating_network_inspector_enabled", false)
         ai.antigem.data.remote.inspector.NetworkInspectorManager.isEnabled = inspectorOn
         ai.antigem.data.remote.inspector.NetworkInspectorManager.isFloatingBubbleEnabled = inspectorFloating
 
-        currentRemoteMode = syncPrefs.getBoolean("remote_mode", false)
-        currentRemoteTunnel = syncPrefs.getBoolean("remote_tunnel", false)
         currentSshPrivateKey = syncPrefs.getString("ssh_private_key", "") ?: ""
         currentSshKeyPassphrase = syncPrefs.getString("ssh_key_passphrase", "") ?: ""
 

@@ -446,7 +446,7 @@ func (m *Manager) start() (*process, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), startTimeout)
 	defer cancel()
 	info, err := m.call(ctx, p, "initialize", map[string]interface{}{
-		"clientInfo": map[string]interface{}{"name": "antigem", "title": "AntiGem", "version": clientVersion},
+		"clientInfo": map[string]interface{}{"name": "antigravity", "title": "Antigravity", "version": clientVersion},
 		"capabilities": map[string]interface{}{
 			"experimentalApi":           true,
 			"requestAttestation":        false,

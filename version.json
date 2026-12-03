@@ -1,13 +1,12 @@
 {
-  "version_code": 156,
-  "version_name": "2.0.7",
+  "version_code": 157,
+  "version_name": "2.0.8",
   "min_supported_version_code": 2,
   "changelog": [
-    "Rebranded app display name, launcher icon label, strings, notifications, Downloads folder, and APK release packages to Antigravity",
-    "Changed Android applicationId to ai.antigrv (10-character package ID preserving full native Termux relocation compatibility; debug ID ai.agrvdev)",
-    "Pointed app updater and Network Interceptor engine downloads to hsyhshsu490-sketch/Antigravity-standalone",
-    "Disabled unofficial-build analytics warning toast on standalone release builds",
-    "Includes all v2.0.7-beta.1 features: Outside-app Pets overlay, expandable chat input box, Chat menu (⋮), Browser Automation DevTools endpoint, Browser MCP Markdown/link tools, OpenCode Responses API & terminal CLI, ripgrep (rg) built-in, and stability fixes"
+    "Fixed Server Offline and login failure when running Antigravity (ai.antigrv) alongside AntiGem (ai.antigem) by assigning dedicated non-overlapping local ports (Bridge 1246, Hub 1247, Browser MCP 8890; Debug 1248/1249/8892)",
+    "Added automatic migration in AuthPreferences so v2.0.7 installs seamlessly switch from 1236/1237 (or chroot 1336/1337) to 1246/1247 (1346/1347)",
+    "Updated agy_ide_bridge MCP, git, and checkpoint paths to resolve $PREFIX (ai.antigrv) before falling back to com.termux",
+    "Includes all v2.0.7 features and Antigravity rebranding"
   ],
   "is_critical": false,
   "beta": {
