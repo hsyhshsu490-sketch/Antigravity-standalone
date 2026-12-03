@@ -1,40 +1,44 @@
 package ai.antigem.theme
 
+import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.layer.CompositingStrategy
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
+private val worldArtIds = setOf(
+    // Dark worlds
+    "starry_night", "nebula", "moonlit_lake", "ocean_dusk", "firefly_forest",
+    "dune_night", "neon_skyline", "deep_sea", "ember_peaks", "winter_night", "twilight_peaks",
+    // Light worlds
+    "mountain_mist", "sunny_sky", "green_meadow", "seaside",
+    "desert_dawn", "lavender_fields", "autumn_leaves"
+)
+
 /**
- * TEST: themes that change more than colors. A few built-in themes (by id) have a wallpaper drawn in code (original
- * art: no pictures shipped) behind the whole chat screen and the sidebar ([themeWallpaper]), one of them a font too.
- * The user's own picture ([ChatWallpaper]) takes the theme's place when chosen. Every other theme has neither.
- *
- * Readability first: the art sits at the edges and stays faint where replies are; a picture always gets a layer of the
- * theme's background strong enough for its text ([ChatWallpaper.minFade]).
+ * Built-in "world" themes have animated 3D depth-layered wallpapers drawn in code ([ThemeArt], [ThemeArtLight]) behind
+ * the chat, sidebar, and (more faintly) terminal. User pictures and custom `"art:<id>"` themes follow the same path.
  */
 object ThemeExtras {
     /** The font of the theme [themeId] for the whole app (code keeps its own monospace font); null: the normal one. */
@@ -65,41 +69,18 @@ object ThemeExtras {
     }
 }
 
-/** The drawn wallpaper of the theme [id], or null when it has none. */
-private fun artOf(id: String): (DrawScope.() -> Unit)? = when (id) {
-    // dark worlds
-    "starry_night" -> DrawScope::starryNight
-    "nebula" -> DrawScope::nebula
-    "moonlit_lake" -> DrawScope::moonlitLake
-    "ocean_dusk" -> DrawScope::oceanDusk
-    "firefly_forest" -> DrawScope::fireflyForest
-    "dune_night" -> DrawScope::duneNight
-    "neon_skyline" -> DrawScope::neonSkyline
-    "deep_sea" -> DrawScope::deepSea
-    "ember_peaks" -> DrawScope::emberPeaks
-    "winter_night" -> DrawScope::winterNight
-    "twilight_peaks" -> DrawScope::twilightPeaks
-    // light ones
-    "mountain_mist" -> DrawScope::mountainMist
-    "sunny_sky" -> DrawScope::sunnySky
-    "green_meadow" -> DrawScope::greenMeadow
-    "seaside" -> DrawScope::seaside
-    "desert_dawn" -> DrawScope::desertDawn
-    "lavender_fields" -> DrawScope::lavenderFields
-    "autumn_leaves" -> DrawScope::autumnLeaves
-    else -> null
-}
+/** Whether the built-in theme [id] has a drawn 3D world wallpaper. */
+fun themeHasArt(id: String): Boolean = id in worldArtIds
 
-/** Whether the built-in theme [id] has a drawn wallpaper. */
-fun themeHasArt(id: String): Boolean = artOf(id) != null
+/** Resolves the drawn world id of [t] (`"art:<id>"` for custom themes or `t.id` for built-in world themes), or null. */
+private fun artIdFor(t: AppTheme): String? =
+    t.wallpaper?.takeIf { it.startsWith(AppTheme.WALLPAPER_ART) }
+        ?.removePrefix(AppTheme.WALLPAPER_ART)
+        ?.takeIf(::themeHasArt)
+        ?: if (t.builtIn && themeHasArt(t.id)) t.id else null
 
-/** The drawn wallpaper of [t]: the one it names ("art:<id>", a custom theme) or its own (a built-in theme). */
-private fun artFor(t: AppTheme): (DrawScope.() -> Unit)? =
-    t.wallpaper?.takeIf { it.startsWith(AppTheme.WALLPAPER_ART) }?.let { artOf(it.removePrefix(AppTheme.WALLPAPER_ART)) }
-        ?: if (t.builtIn) artOf(t.id) else null
-
-/** Whether [t] has a wallpaper of its own: a drawn one or (a custom theme) its own picture. The Themes page marks it. */
-fun themeHasWallpaper(t: AppTheme): Boolean = artFor(t) != null || t.wallpaper == AppTheme.WALLPAPER_IMAGE
+/** Whether [t] has a wallpaper of its own: a drawn 3D world or (a custom theme) its own picture. */
+fun themeHasWallpaper(t: AppTheme): Boolean = artIdFor(t) != null || t.wallpaper == AppTheme.WALLPAPER_IMAGE
 
 /** Whether something is drawn behind the chat now (the theme's wallpaper or the user's picture): its parts then let it show through. */
 @Composable
@@ -118,8 +99,7 @@ fun chatPartBackground(): Color = if (hasThemeWallpaper()) Color.Transparent els
 
 /**
  * The wallpaper behind this element (the whole chat screen, the sidebar): the user's picture under its fade, or the
- * theme's drawn art on its background; nothing when there is neither. Recorded once per size into a layer and replayed,
- * so redrawing what is in front of it (a scrolling, streaming chat) never draws it again.
+ * theme's 3D animated world on its background; nothing when there is neither.
  */
 @Composable
 fun Modifier.themeWallpaper(): Modifier =
@@ -127,11 +107,8 @@ fun Modifier.themeWallpaper(): Modifier =
         ?.let { this.then(it) } ?: this
 
 /**
- * The terminal's background: the same wallpaper as the chat but more faded (small, dense text in programs' own colors
- * needs a calmer background: the art at about half strength, a picture faded more and to a higher contrast), on the
- * terminal's own background color. Plain [base] when Settings → Terminal turns it off or there is no wallpaper.
- * Drawn at the screen's size from the top: the keyboard opening (the terminal gets shorter) covers its bottom instead of
- * squeezing it, the same as in the chat. Use it after a clip to the element's bounds.
+ * The terminal's background: the same wallpaper as the chat but calmer (`artFade = 0.45f`), drawn at screen size
+ * so the keyboard opening covers the bottom instead of squishing the scene. Use after `clipToBounds()`.
  */
 @Composable
 fun Modifier.terminalWallpaper(base: Color): Modifier {
@@ -139,18 +116,15 @@ fun Modifier.terminalWallpaper(base: Color): Modifier {
     return if (w != null) this.then(w) else this.background(base)
 }
 
-/**
- * The wallpaper on [base] (null: nothing to draw): the user's picture (Mode.PICTURE), else the theme's own picture (a
- * custom theme's) or drawn art; a picture is faded for [text] at [contrast], the art covered by [artFade] of [base].
- * [screenSized]: drawn at the screen's size from the element's top left (it never resizes with the element: the
- * keyboard covers it like a window instead of squeezing it), else at the element's own size.
- *
- * Kept as one finished picture on the GPU (an offscreen layer): each frame in front of it (a scrolling, streaming chat,
- * a busy terminal) costs a single image copy, however many stars or waves the art has. Drawn again only when its size,
- * the theme or the picture changes.
- */
 @Composable
-private fun wallpaper(base: Color, text: Color, artFade: Float, pictureBoost: Float, contrast: Float, screenSized: Boolean): Modifier? {
+private fun wallpaper(
+    base: Color,
+    text: Color,
+    artFade: Float,
+    pictureBoost: Float,
+    contrast: Float,
+    screenSized: Boolean
+): Modifier? {
     val theme = ThemeManager.current
     val mode = ChatWallpaper.mode
     if (mode == ChatWallpaper.Mode.NONE) return null
@@ -160,201 +134,176 @@ private fun wallpaper(base: Color, text: Color, artFade: Float, pictureBoost: Fl
     val image = picture?.let { if (ChatWallpaper.soften || it.sharp == null) it.soft else it.sharp }
     val chosenFade = if (picture != null && picture === user) ChatWallpaper.fade else (theme.wallpaperFade ?: 0.5f)
     val fade = if (picture != null) min(0.95f, max(chosenFade + pictureBoost, ChatWallpaper.minFade(picture, base, text, contrast))) else artFade
-    val art = if (picture == null) artFor(theme) else null
-    if (image == null && art == null) return null
-    // the screen's size: the same with the keyboard open or closed
-    val config = androidx.compose.ui.platform.LocalConfiguration.current
-    val density = androidx.compose.ui.platform.LocalDensity.current
+    val artId = if (picture == null) artIdFor(theme) else null
+    val animate = ChatWallpaper.liveAnimation
+    val hasBg = image != null || artId != null
+    val motion = if (hasBg) rememberWallpaperMotionState(enabled = animate) else null
+    if (!hasBg || motion == null) return null
+    val config = LocalConfiguration.current
+    val density = LocalDensity.current
     val screen = if (!screenSized) null else with(density) {
         IntSize(config.screenWidthDp.dp.roundToPx(), config.screenHeightDp.dp.roundToPx())
     }
-    return remember(theme.id, theme.wallpaper, mode, image, fade, base, screen) {
-        Modifier.drawWithCache {
-            val layer = obtainGraphicsLayer()
-            // rendered once into its own buffer and reused while nothing here changes
-            layer.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
-            // screen sized: at least as big as the element (never a gap), else the element's own size
-            val recordSize = screen?.let { IntSize(maxOf(it.width, size.width.toInt()), maxOf(it.height, size.height.toInt())) }
-                ?: IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))
-            layer.record(size = recordSize) {
-                drawRect(base)
-                if (image != null) {
-                    pictureWallpaper(image, base, fade)
-                } else if (art != null) {
-                    art()
-                    if (fade > 0f) drawRect(base.copy(alpha = fade))
+    return remember(theme.id, theme.wallpaper, mode, image, artId, fade, base, screen, animate, motion) {
+        if (animate) {
+            Modifier.drawWithCache {
+                val viewport = screen?.let {
+                    Size(maxOf(it.width.toFloat(), size.width), maxOf(it.height.toFloat(), size.height))
+                } ?: size
+                val cache = ThemeArtCache(viewport.width, viewport.height, this.density)
+                onDrawBehind {
+                    val t = motion.time()
+                    val cx = motion.camX()
+                    val cy = motion.camY()
+                    clipRect(0f, 0f, size.width, size.height) {
+                        drawRect(base)
+                        if (image != null) {
+                            pictureWallpaper3D(image, viewport, base, fade, t, cx, cy)
+                        } else if (artId != null) {
+                            drawThemeWorldArt(artId, cache, t, cx, cy)
+                            if (fade > 0f) drawRect(base.copy(alpha = fade))
+                        }
+                    }
                 }
             }
-            onDrawBehind { drawLayer(layer) }
+        } else {
+            Modifier.drawWithCache {
+                val layer = obtainGraphicsLayer()
+                layer.compositingStrategy = CompositingStrategy.Offscreen
+                val recordSize = screen?.let {
+                    IntSize(maxOf(it.width, size.width.toInt()), maxOf(it.height, size.height.toInt()))
+                } ?: IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))
+                val cache = ThemeArtCache(recordSize.width.toFloat(), recordSize.height.toFloat(), this.density)
+                layer.record(size = recordSize) {
+                    drawRect(base)
+                    if (image != null) {
+                        pictureWallpaperStatic(image, recordSize, base, fade)
+                    } else if (artId != null) {
+                        drawThemeWorldArt(artId, cache, 0f, 0f, 0f)
+                        if (fade > 0f) drawRect(base.copy(alpha = fade))
+                    }
+                }
+                onDrawBehind { drawLayer(layer) }
+            }
         }
     }
 }
 
 /**
- * A small preview of [t]'s drawn wallpaper on its own background (the wallpaper themes intro): the art at the screen's
- * size, scaled down to cover this element (clip it to its shape). Nothing for a theme without art.
+ * Preview of [t]'s drawn world on its background (Theme cards & Wallpaper intro).
+ * When [animated] is true (e.g. selected theme card or WallpaperThemesIntro), plays the live 3D scene smoothly;
+ * otherwise caches one crisp hero frame so scrolling theme grids stay at 0 GPU frame overhead.
  */
 @Composable
-fun Modifier.themeArtPreview(t: AppTheme): Modifier {
-    val art = artFor(t) ?: return this
+fun Modifier.themeArtPreview(t: AppTheme, animated: Boolean = ChatWallpaper.liveAnimation): Modifier {
+    val artId = artIdFor(t) ?: return this
     val base = remember(t) { ThemeManager.schemeOf(t).background }
-    val config = androidx.compose.ui.platform.LocalConfiguration.current
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val screen = with(density) { IntSize(config.screenWidthDp.dp.roundToPx().coerceAtLeast(1), config.screenHeightDp.dp.roundToPx().coerceAtLeast(1)) }
-    return this.then(remember(t.id, screen, base) {
-        Modifier.drawWithCache {
-            val layer = obtainGraphicsLayer()
-            layer.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
-            layer.record(size = screen) {
-                drawRect(base)
-                art()
+    val config = LocalConfiguration.current
+    val density = LocalDensity.current
+    val screen = with(density) {
+        IntSize(config.screenWidthDp.dp.roundToPx().coerceAtLeast(1), config.screenHeightDp.dp.roundToPx().coerceAtLeast(1))
+    }
+    val motion = if (animated) rememberWallpaperMotionState(enabled = true, useTiltSensor = false) else null
+    return this.then(remember(t.id, artId, screen, base, animated, motion) {
+        if (animated && motion != null) {
+            Modifier.drawWithCache {
+                val aspect = if (size.height > 1f) size.width / size.height else 1f
+                val vpH = screen.height.toFloat()
+                val vpW = if (aspect > 1f) vpH * aspect else screen.width.toFloat()
+                val s = max(size.width / vpW, size.height / vpH)
+                val dx = (size.width - vpW * s) * 0.5f
+                val cache = ThemeArtCache(vpW, vpH, this.density)
+                onDrawBehind {
+                    val time = motion.time()
+                    val cx = motion.camX()
+                    val cy = motion.camY()
+                    clipRect(0f, 0f, size.width, size.height) {
+                        drawRect(base)
+                        translate(left = dx, top = 0f) {
+                            scale(s, s, pivot = Offset.Zero) {
+                                drawThemeWorldArt(artId, cache, time, cx, cy)
+                            }
+                        }
+                    }
+                }
             }
-            val s = max(size.width / screen.width, size.height / screen.height)
-            val dx = (size.width - screen.width * s) / 2f
-            onDrawBehind {
-                translate(left = dx, top = 0f) {
-                    scale(s, s, pivot = Offset.Zero) { drawLayer(layer) }
+        } else {
+            Modifier.drawWithCache {
+                val layer = obtainGraphicsLayer()
+                layer.compositingStrategy = CompositingStrategy.Offscreen
+                val aspect = if (size.height > 1f) size.width / size.height else 1f
+                val vpH = screen.height.toFloat()
+                val vpW = if (aspect > 1f) vpH * aspect else screen.width.toFloat()
+                val recordW = vpW.toInt().coerceAtLeast(1)
+                val recordH = vpH.toInt().coerceAtLeast(1)
+                val cache = ThemeArtCache(vpW, vpH, this.density)
+                layer.record(size = IntSize(recordW, recordH)) {
+                    drawRect(base)
+                    drawThemeWorldArt(artId, cache, 0f, 0f, 0f)
+                }
+                val s = max(size.width / vpW, size.height / vpH)
+                val dx = (size.width - vpW * s) * 0.5f
+                onDrawBehind {
+                    clipRect(0f, 0f, size.width, size.height) {
+                        translate(left = dx, top = 0f) {
+                            scale(s, s, pivot = Offset.Zero) { drawLayer(layer) }
+                        }
+                    }
                 }
             }
         }
     })
 }
 
-/** The picture filling the area (cropped to it, centered), then the theme's background over it at [fade]. */
-private fun DrawScope.pictureWallpaper(image: ImageBitmap, base: Color, fade: Float) {
+private fun DrawScope.pictureWallpaperStatic(image: ImageBitmap, dst: IntSize, base: Color, fade: Float) {
     val iw = image.width.toFloat()
     val ih = image.height.toFloat()
-    val scale = max(size.width / iw, size.height / ih)
-    val sw = (size.width / scale).coerceAtMost(iw)
-    val sh = (size.height / scale).coerceAtMost(ih)
+    val dw = dst.width.toFloat().coerceAtLeast(1f)
+    val dh = dst.height.toFloat().coerceAtLeast(1f)
+    val scale = max(dw / iw, dh / ih)
+    val sw = (dw / scale).coerceAtMost(iw)
+    val sh = (dh / scale).coerceAtMost(ih)
     drawImage(
         image,
         srcOffset = IntOffset(((iw - sw) / 2f).toInt(), ((ih - sh) / 2f).toInt()),
         srcSize = IntSize(sw.toInt().coerceAtLeast(1), sh.toInt().coerceAtLeast(1)),
-        dstSize = IntSize(size.width.toInt(), size.height.toInt()),
+        dstSize = dst,
         filterQuality = FilterQuality.High
     )
     drawRect(base.copy(alpha = fade))
 }
 
-/** Starry Night: a faint Milky Way across a navy sky, stars of every size, a few bright ones and a crescent moon. */
-private fun DrawScope.starryNight() {
-    // a deeper sky at the top
-    drawRect(Brush.verticalGradient(listOf(Color(0x40050816), Color.Transparent), endY = size.height * 0.5f))
-    // the Milky Way: a soft band from bottom left to top right
-    val band = size.minDimension * 0.32f
-    rotate(-32f, center) {
-        drawRect(
-            Brush.verticalGradient(
-                0f to Color.Transparent, 0.5f to Color(0x1C9FB4FF), 1f to Color.Transparent,
-                startY = center.y - band, endY = center.y + band
-            ),
-            topLeft = Offset(-size.width, center.y - band),
-            size = Size(size.width * 3f, band * 2f)
-        )
-    }
-    val rnd = java.util.Random(11)
-    val area = size.width * size.height
-    val count = (area / (34.dp.toPx() * 34.dp.toPx())).toInt().coerceIn(90, 320)
-    val tints = listOf(Color.White, Color(0xFFDCE4FF), Color(0xFFFFF1D6))
-    repeat(count) {
-        val p = Offset(rnd.nextFloat() * size.width, rnd.nextFloat() * size.height)
-        val r = (0.5f + rnd.nextFloat() * rnd.nextFloat() * 1.3f).dp.toPx()
-        drawCircle(tints[rnd.nextInt(tints.size)].copy(alpha = 0.18f + rnd.nextFloat() * 0.45f), r, p)
-    }
-    // a few bright stars with a glow
-    repeat(7) {
-        val p = Offset(rnd.nextFloat() * size.width, rnd.nextFloat() * size.height)
-        drawCircle(Brush.radialGradient(listOf(Color(0x40DCE4FF), Color.Transparent), p, 9.dp.toPx()), 9.dp.toPx(), p)
-        drawCircle(Color.White.copy(alpha = 0.75f), 1.5.dp.toPx(), p)
-    }
-    // the crescent moon, below the top bar on the right, with a warm glow
-    val mc = Offset(size.width * 0.80f, size.height * 0.17f)
-    val mr = 22.dp.toPx()
-    drawCircle(Brush.radialGradient(listOf(Color(0x2EFFE3A3), Color.Transparent), mc, mr * 3.2f), mr * 3.2f, mc)
-    val moon = Path().apply {
-        op(
-            Path().apply { addOval(androidx.compose.ui.geometry.Rect(mc, mr)) },
-            Path().apply { addOval(androidx.compose.ui.geometry.Rect(mc + Offset(mr * 0.48f, -mr * 0.22f), mr * 0.92f)) },
-            PathOperation.Difference
-        )
-    }
-    drawPath(moon, Color(0xFFFFE3A3).copy(alpha = 0.55f))
-}
-
-/** Ocean Dusk: a warm sunset glow at the top and layered waves at the bottom (the middle stays calm). */
-private fun DrawScope.oceanDusk() {
-    drawRect(
-        Brush.radialGradient(
-            listOf(Color(0x33FF8A65), Color(0x14F472B6), Color.Transparent),
-            center = Offset(size.width * 0.5f, -size.height * 0.02f),
-            radius = size.maxDimension * 0.6f
-        )
-    )
-    // three waves, back to front: lighter and higher behind, deeper in front
-    val waves = listOf(
-        Triple(0.68f, Color(0x1A38BDF8), 0.0f),
-        Triple(0.74f, Color(0x2214B8A6), 1.3f),
-        Triple(0.80f, Color(0x2E0EA5E9), 2.4f)
-    )
-    for ((top, color, phase) in waves) {
-        val y0 = size.height * top
-        val amp = 9.dp.toPx()
-        val len = size.width / 1.6f
-        val path = Path().apply {
-            moveTo(0f, size.height)
-            lineTo(0f, y0)
-            var x = 0f
-            while (x <= size.width) {
-                lineTo(x, y0 + amp * sin((x / len) * 2f * PI.toFloat() + phase))
-                x += 6f
-            }
-            lineTo(size.width, size.height)
-            close()
+/** Gentle 3D camera pan/zoom (Ken-Burns + tilt parallax) for user/custom wallpaper images. */
+private fun DrawScope.pictureWallpaper3D(
+    image: ImageBitmap,
+    viewport: Size,
+    base: Color,
+    fade: Float,
+    time: Float,
+    camX: Float,
+    camY: Float
+) {
+    val iw = image.width.toFloat()
+    val ih = image.height.toFloat()
+    val dw = viewport.width.coerceAtLeast(1f)
+    val dh = viewport.height.coerceAtLeast(1f)
+    val scale = max(dw / iw, dh / ih)
+    val sw = (dw / scale).coerceAtMost(iw)
+    val sh = (dh / scale).coerceAtMost(ih)
+    val zoom = 1.045f + 0.015f * sin(time * 0.28f)
+    val panX = -camX * (dw * 0.018f)
+    val panY = -camY * (dh * 0.014f)
+    val pivot = Offset(dw * 0.5f, dh * 0.5f)
+    translate(panX, panY) {
+        scale(zoom, zoom, pivot = pivot) {
+            drawImage(
+                image,
+                srcOffset = IntOffset(((iw - sw) / 2f).toInt(), ((ih - sh) / 2f).toInt()),
+                srcSize = IntSize(sw.toInt().coerceAtLeast(1), sh.toInt().coerceAtLeast(1)),
+                dstSize = IntSize(dw.toInt().coerceAtLeast(1), dh.toInt().coerceAtLeast(1)),
+                filterQuality = FilterQuality.High
+            )
         }
-        drawPath(path, color)
     }
-    // a few sparkles on the water
-    val rnd = java.util.Random(5)
-    repeat(26) {
-        val p = Offset(rnd.nextFloat() * size.width, size.height * (0.70f + rnd.nextFloat() * 0.16f))
-        drawCircle(Color(0xFFFFE0C2).copy(alpha = 0.10f + rnd.nextFloat() * 0.18f), (0.6f + rnd.nextFloat()).dp.toPx(), p)
-    }
-}
-
-/** Mountain Mist: a pale sun and three misty mountain ridges at the bottom, fading into the sky. */
-private fun DrawScope.mountainMist() {
-    val sun = Offset(size.width * 0.76f, size.height * 0.22f)
-    drawCircle(Brush.radialGradient(listOf(Color(0x40FFD89A), Color.Transparent), sun, 90.dp.toPx()), 90.dp.toPx(), sun)
-    drawCircle(Color(0xFFFFE2B0).copy(alpha = 0.45f), 26.dp.toPx(), sun)
-    val ridges = listOf(
-        Triple(0.64f, Color(0xFF9FB3C8).copy(alpha = 0.22f), 21L),
-        Triple(0.72f, Color(0xFF7F97B0).copy(alpha = 0.26f), 22L),
-        Triple(0.80f, Color(0xFF5E7A96).copy(alpha = 0.30f), 23L)
-    )
-    for ((top, color, seed) in ridges) {
-        val rnd = java.util.Random(seed)
-        val base = size.height * top
-        val path = Path().apply {
-            moveTo(0f, size.height)
-            var x = 0f
-            lineTo(0f, base)
-            while (x < size.width) {
-                val w = (50f + rnd.nextFloat() * 70f).dp.toPx()
-                val peak = base - (18f + rnd.nextFloat() * 46f).dp.toPx()
-                lineTo(x + w * 0.5f, peak)
-                lineTo(x + w, base - rnd.nextFloat() * 10.dp.toPx())
-                x += w
-            }
-            lineTo(size.width, size.height)
-            close()
-        }
-        drawPath(path, color)
-        // mist rising off the ridge
-        drawRect(
-            Brush.verticalGradient(listOf(Color.Transparent, Color(0x33F4F7FA), Color.Transparent), startY = base - 40.dp.toPx(), endY = base + 30.dp.toPx()),
-            topLeft = Offset(0f, base - 40.dp.toPx()),
-            size = Size(size.width, 70.dp.toPx())
-        )
-    }
+    if (fade > 0f) drawRect(base.copy(alpha = fade), size = viewport)
 }

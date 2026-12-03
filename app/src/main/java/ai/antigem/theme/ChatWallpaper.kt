@@ -45,6 +45,7 @@ object ChatWallpaper {
     private const val KEY_FADE = "chat_wallpaper_fade"
     private const val KEY_BLUR = "chat_wallpaper_blur"
     private const val KEY_TERMINAL = "chat_wallpaper_terminal"
+    private const val KEY_LIVE_ANIMATION = "chat_wallpaper_live_animation"
     private const val KEY_INTRO = "wallpaper_themes_intro_shown"
     private const val FILE = "chat_wallpaper.jpg"
     private const val THEME_DIR = "theme_wallpapers"
@@ -69,6 +70,9 @@ object ChatWallpaper {
     /** The wallpaper behind the terminal's text too (Settings → Terminal), more faded there ([terminalWallpaper]). */
     var inTerminal by mutableStateOf(true)
         private set
+    /** Continuous 3D depth motion and animated video-like effects on background themes (on by default). */
+    var liveAnimation by mutableStateOf(true)
+        private set
     /** The user's picture; null while none is set or it is loading. */
     var userImage by mutableStateOf<WallpaperImage?>(null)
         private set
@@ -87,6 +91,7 @@ object ChatWallpaper {
         fade = p.getFloat(KEY_FADE, 0.55f).coerceIn(0f, 0.95f)
         soften = p.getBoolean(KEY_BLUR, true)
         inTerminal = p.getBoolean(KEY_TERMINAL, true)
+        liveAnimation = p.getBoolean(KEY_LIVE_ANIMATION, true)
         if (mode == Mode.PICTURE) scope.launch { loadUser() }
     }
 
@@ -323,6 +328,11 @@ object ChatWallpaper {
     fun changeInTerminal(on: Boolean) {
         inTerminal = on
         sp?.edit()?.putBoolean(KEY_TERMINAL, on)?.apply()
+    }
+
+    fun changeLiveAnimation(on: Boolean) {
+        liveAnimation = on
+        sp?.edit()?.putBoolean(KEY_LIVE_ANIMATION, on)?.apply()
     }
 
     /** Whether the user's picture is set and loaded (what's drawn when the mode is [Mode.PICTURE]). */

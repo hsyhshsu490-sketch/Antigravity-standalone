@@ -7532,6 +7532,8 @@
     "settings.chatWallpaper.atLeastValueHere": "At least {percent}% on this picture, so the text stays readable",
     "settings.chatWallpaper.soften": "Soften the picture",
     "settings.chatWallpaper.softenHint": "A light blur, so a busy picture doesn't compete with the text",
+    "settings.chatWallpaper.liveAnimation": "3D live animation",
+    "settings.chatWallpaper.liveAnimationHint": "Smooth 3D depth motion and animated video-like effects on background themes",
     "settings.chatWallpaper.couldNotOpen": "Couldn't open that picture",
     "theme.appTheme.nebula": "Nebula",
     "theme.appTheme.violetAndMagentaCloudsOfGasStars": "Violet and magenta clouds of gas, stars and a ringed planet",

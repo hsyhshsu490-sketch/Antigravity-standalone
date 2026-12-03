@@ -1,10 +1,11 @@
 {
-  "version_code": 158,
-  "version_name": "2.0.9",
+  "version_code": 159,
+  "version_name": "2.0.10",
   "min_supported_version_code": 2,
   "changelog": [
-    "Replaced launcher, adaptive, monochrome, splash screen, wordmark, status-bar notification, website, and Antigravity agent badge icons with official Google Antigravity brand assets at exact Android density dimensions",
-    "Includes all v2.0.8 port isolation, login, and Server Offline fixes"
+    "Enabled smooth 3D live depth-parallax and video-like animations across all 18 background world themes (11 dark + 7 light) plus 3D camera motion on custom wallpaper images",
+    "Added tilt sensor + continuous orbital camera parallax, zero-allocation cached geometry/shaders, and a 3D live animation toggle & live preview in Settings → Themes",
+    "Includes all v2.0.9 official Antigravity logos, icons, and splash assets"
   ],
   "is_critical": false,
   "beta": {

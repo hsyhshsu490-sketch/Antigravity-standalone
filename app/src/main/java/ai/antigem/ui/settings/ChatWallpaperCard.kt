@@ -109,6 +109,38 @@ fun ChatWallpaperCard(cardBg: Color) {
                 Text(L.settings.chatWallpaper.themeHasNone, fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
             }
 
+            if (mode == ChatWallpaper.Mode.THEME && themeHasWallpaper(ThemeManager.current)) {
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier
+                            .size(width = 64.dp, height = 104.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
+                            .themeWallpaper()
+                    ) {
+                        Column(Modifier.align(Alignment.Center).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            repeat(3) { i ->
+                                Box(
+                                    Modifier
+                                        .height(4.dp)
+                                        .width(if (i == 2) 26.dp else 44.dp)
+                                        .clip(RoundedCornerShape(2.dp))
+                                        .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f))
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Text(
+                        ThemeManager.current.name,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
             if (mode == ChatWallpaper.Mode.PICTURE) {
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -178,6 +210,28 @@ fun ChatWallpaperCard(cardBg: Color) {
                     Switch(
                         checked = ChatWallpaper.soften,
                         onCheckedChange = { ChatWallpaper.changeSoften(it) },
+                        colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = ClaudeTerracotta)
+                    )
+                }
+            }
+
+            if (mode != ChatWallpaper.Mode.NONE) {
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(role = Role.Switch) { ChatWallpaper.changeLiveAnimation(!ChatWallpaper.liveAnimation) }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text(L.settings.chatWallpaper.liveAnimation, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                        Text(L.settings.chatWallpaper.liveAnimationHint, fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                    }
+                    Switch(
+                        checked = ChatWallpaper.liveAnimation,
+                        onCheckedChange = { ChatWallpaper.changeLiveAnimation(it) },
                         colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = ClaudeTerracotta)
                     )
                 }

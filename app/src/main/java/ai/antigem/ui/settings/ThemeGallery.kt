@@ -28,7 +28,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.antigem.theme.AppTheme
 import ai.antigem.theme.BuiltInThemes
+import ai.antigem.theme.ChatWallpaper
 import ai.antigem.theme.ThemeManager
+import ai.antigem.theme.themeArtPreview
+import ai.antigem.theme.themeHasWallpaper
 import ai.antigem.i18n.L
 
 /**
@@ -106,6 +109,8 @@ internal fun ThemeCard(t: AppTheme, selected: Boolean, cardBg: Color, modifier: 
     fun col(k: String, d: Color = Color.Gray) = c[k] ?: d
     val accent = MaterialTheme.colorScheme.primary
     val shape = RoundedCornerShape(14.dp)
+    val hasWallpaper = themeHasWallpaper(t)
+    val live3d = ChatWallpaper.liveAnimation
     Column(
         modifier
             .clip(shape)
@@ -113,10 +118,21 @@ internal fun ThemeCard(t: AppTheme, selected: Boolean, cardBg: Color, modifier: 
             .border(if (selected) 2.dp else 1.dp, if (selected) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f), shape)
             .clickable { onClick() }
     ) {
-        Box(Modifier.fillMaxWidth().height(84.dp).background(col("background")).padding(8.dp)) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(84.dp)
+                .background(col("background"))
+                .then(if (hasWallpaper) Modifier.themeArtPreview(t, animated = selected && live3d) else Modifier)
+                .padding(8.dp)
+        ) {
             // a card with two text lines and a button
             Column(
-                Modifier.fillMaxWidth(0.72f).clip(RoundedCornerShape(8.dp)).background(col("card", col("surface"))).padding(7.dp),
+                Modifier
+                    .fillMaxWidth(0.72f)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(col("card", col("surface")).let { if (hasWallpaper) it.copy(alpha = 0.84f) else it })
+                    .padding(7.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Box(Modifier.fillMaxWidth(0.8f).height(5.dp).clip(RoundedCornerShape(50)).background(col("on_background")))
@@ -157,7 +173,7 @@ internal fun ThemeCard(t: AppTheme, selected: Boolean, cardBg: Color, modifier: 
             }
             // a theme with a wallpaper (a "world"): a small landscape in the same corner (never the default and never
             // custom, so it meets neither badge)
-            if (ai.antigem.theme.themeHasWallpaper(t)) {
+            if (hasWallpaper) {
                 Box(
                     Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp).size(18.dp)
                         .clip(CircleShape).background(accent)
@@ -165,6 +181,19 @@ internal fun ThemeCard(t: AppTheme, selected: Boolean, cardBg: Color, modifier: 
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(Icons.Filled.Landscape, L.settings.chatWallpaper.withAWallpaper, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(11.dp))
+                }
+                if (live3d) {
+                    Text(
+                        text = "3D",
+                        fontSize = 8.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = col("on_background"),
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(col("surface").copy(alpha = 0.72f))
+                            .padding(horizontal = 4.dp, vertical = 1.dp)
+                    )
                 }
             }
             // a custom theme: a small brush in the same corner (a custom theme is never the default, so the two never
