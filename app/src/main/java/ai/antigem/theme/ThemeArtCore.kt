@@ -238,6 +238,15 @@ internal class StarParticle(
     val color: Color
 )
 
+internal class SandMote(
+    val nx: Float,
+    val ny: Float,
+    val z: Float,
+    val speed: Float,
+    val phase: Float,
+    val r: Float
+)
+
 internal fun buildStars(
     cache: ThemeArtCache,
     seed: Long,

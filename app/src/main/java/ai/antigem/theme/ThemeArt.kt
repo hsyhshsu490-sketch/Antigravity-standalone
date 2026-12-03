@@ -547,8 +547,6 @@ private fun DrawScope.fireflyForest(cache: ThemeArtCache, t: Float, camX: Float,
 
 // ================================================== 6. DUNE NIGHT ==================================================
 
-private class SandMote(val nx: Float, val ny: Float, val z: Float, val speed: Float, val phase: Float, val r: Float)
-
 private class DuneNightData(
     val stars: List<StarParticle>,
     val bright: List<BrightStar>,
