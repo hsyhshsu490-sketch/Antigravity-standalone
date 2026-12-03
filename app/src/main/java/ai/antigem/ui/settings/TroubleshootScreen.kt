@@ -39,7 +39,6 @@ import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.RocketLaunch
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.WarningAmber
@@ -68,10 +67,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ai.antigem.R
 import ai.antigem.data.debug.Troubleshoot
 import ai.antigem.data.debug.Troubleshoot.Level
 import ai.antigem.data.local.LocalServerManager
@@ -211,7 +212,7 @@ private fun kindIcon(kind: Troubleshoot.Kind): ImageVector = when (kind) {
     Troubleshoot.Kind.SETUP -> Icons.Outlined.PhoneAndroid
     Troubleshoot.Kind.NETWORK -> Icons.Outlined.Wifi
     Troubleshoot.Kind.BRIDGE -> Icons.Outlined.Dns
-    Troubleshoot.Kind.AGY -> Icons.Outlined.RocketLaunch
+    Troubleshoot.Kind.AGY -> Icons.Outlined.AutoAwesome
     Troubleshoot.Kind.CLAUDE -> Icons.Outlined.AutoAwesome
     Troubleshoot.Kind.OPENCODE -> Icons.Outlined.Code
     Troubleshoot.Kind.CODEX -> Icons.Outlined.Terminal
@@ -337,7 +338,11 @@ private fun SectionCard(section: Troubleshoot.Section, open: Boolean, cardBg: Co
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(levelColor(section.level).copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
-                    Icon(kindIcon(section.kind), null, tint = levelColor(section.level), modifier = Modifier.size(18.dp))
+                    if (section.kind == Troubleshoot.Kind.AGY) {
+                        Icon(painterResource(R.drawable.ic_antigravity_mark), null, tint = levelColor(section.level), modifier = Modifier.size(18.dp))
+                    } else {
+                        Icon(kindIcon(section.kind), null, tint = levelColor(section.level), modifier = Modifier.size(18.dp))
+                    }
                 }
                 Spacer(Modifier.width(12.dp))
                 Text(section.title, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = onSurface, modifier = Modifier.weight(1f))

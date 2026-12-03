@@ -1,12 +1,10 @@
 {
-  "version_code": 157,
-  "version_name": "2.0.8",
+  "version_code": 158,
+  "version_name": "2.0.9",
   "min_supported_version_code": 2,
   "changelog": [
-    "Fixed Server Offline and login failure when running Antigravity (ai.antigrv) alongside AntiGem (ai.antigem) by assigning dedicated non-overlapping local ports (Bridge 1246, Hub 1247, Browser MCP 8890; Debug 1248/1249/8892)",
-    "Added automatic migration in AuthPreferences so v2.0.7 installs seamlessly switch from 1236/1237 (or chroot 1336/1337) to 1246/1247 (1346/1347)",
-    "Updated agy_ide_bridge MCP, git, and checkpoint paths to resolve $PREFIX (ai.antigrv) before falling back to com.termux",
-    "Includes all v2.0.7 features and Antigravity rebranding"
+    "Replaced launcher, adaptive, monochrome, splash screen, wordmark, status-bar notification, website, and Antigravity agent badge icons with official Google Antigravity brand assets at exact Android density dimensions",
+    "Includes all v2.0.8 port isolation, login, and Server Offline fixes"
   ],
   "is_critical": false,
   "beta": {

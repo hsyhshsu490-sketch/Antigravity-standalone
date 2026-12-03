@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/readme/icon.svg" alt="AntiGem app icon" width="112">
+<img src="docs/readme/icon.svg" alt="Antigravity app icon" width="112">
 
 # AntiGem
 

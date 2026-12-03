@@ -254,7 +254,7 @@ open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Antigravity")
             .setContentText(notificationText)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_antigravity)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setShowWhen(false)

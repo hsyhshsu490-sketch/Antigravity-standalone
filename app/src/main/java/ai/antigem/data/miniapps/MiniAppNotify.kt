@@ -227,9 +227,9 @@ object MiniAppNotify {
             .setContentIntent(PendingIntent.getActivity(context, req, launchIntent(context, app, tag, p.optString("tapAction").ifBlank { "tap" }), flags()))
             .setDeleteIntent(PendingIntent.getBroadcast(context, req, broadcastIntent(context, app, tag, "dismiss"), flags()))
 
-        // small icon: the app's own monochrome glyph if it has one, else AntiGem's
+        // small icon: the app's own monochrome glyph if it has one, else Antigravity's
         val small = p.optString("smallIcon").takeIf { it.isNotBlank() }?.let { bitmap(context, app, it, 96) }
-        if (small != null) b.setSmallIcon(IconCompat.createWithBitmap(small)) else b.setSmallIcon(R.mipmap.ic_launcher)
+        if (small != null) b.setSmallIcon(IconCompat.createWithBitmap(small)) else b.setSmallIcon(R.drawable.ic_stat_antigravity)
         val large = p.optString("icon").let { if (it.isBlank()) MiniApps.iconBitmap(app, 128) else bitmap(context, app, it, 256) }
         if (large != null) b.setLargeIcon(large)
         if (color != null) { b.color = color; b.setColorized(p.optBoolean("colorized")) }
