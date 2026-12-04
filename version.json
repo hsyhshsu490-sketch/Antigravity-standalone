@@ -1,11 +1,10 @@
 {
-  "version_code": 159,
-  "version_name": "2.0.10",
+  "version_code": 160,
+  "version_name": "2.0.11",
   "min_supported_version_code": 2,
   "changelog": [
-    "Enabled smooth 3D live depth-parallax and video-like animations across all 18 background world themes (11 dark + 7 light) plus 3D camera motion on custom wallpaper images",
-    "Added tilt sensor + continuous orbital camera parallax, zero-allocation cached geometry/shaders, and a 3D live animation toggle & live preview in Settings → Themes",
-    "Includes all v2.0.9 official Antigravity logos, icons, and splash assets"
+    "Removed the top-right Done button from the Settings header bar",
+    "Includes all v2.0.10 3D animated background themes and v2.0.9 official Antigravity icons"
   ],
   "is_critical": false,
   "beta": {

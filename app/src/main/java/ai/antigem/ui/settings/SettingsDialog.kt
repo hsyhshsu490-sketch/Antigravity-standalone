@@ -514,16 +514,6 @@ fun SettingsDialog(
                         )
                     }
                 },
-                actions = {
-                    TextButton(onClick = { leave(onDismiss) }) {
-                        Text(
-                            text = L.common.done,
-                            color = ClaudeTerracotta,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp
-                        )
-                    }
-                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background
                 )
